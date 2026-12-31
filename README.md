@@ -46,6 +46,8 @@ Home Assistant.
 | Geiger Fault | on after 5 minutes without pulses |
 | Reset Accumulated Dose | button that sets the dose to zero |
 
+<img src="docs/home-assistant.png" alt="The Geiger counter card in Home Assistant, shortly after installing" width="400">
+
 The first readings appear about a minute after start-up. A power cut can lose up to an hour of
 accumulated dose.
 
