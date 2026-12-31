@@ -15,6 +15,8 @@ ESPHome firmware for the RH Electronics *Radiation Detector Arduino Compatible D
 the ESP turns those pulses into a dose rate, averages, accumulated dose and fault detection in
 Home Assistant.
 
+<img src="docs/board.webp" alt="RH Electronics Radiation Detector Arduino Compatible DIY Kit, PCB ver. 3.10, with the Geiger tube fitted" width="800">
+
 * **Every pulse counts once**: tuned to the board's 10 µs pulse, which ESPHome's default settings
   can miss.
 * **Steady but quick**: a 10-minute average that follows a real change within about a minute.

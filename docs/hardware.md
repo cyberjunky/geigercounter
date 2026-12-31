@@ -8,6 +8,8 @@ and a photo of a 3.10 board. Anything marked *assumed* hasn't been checked on th
 > The tube clips carry about 400 V. Disconnect the power and wait a few minutes before touching or
 > soldering the board, and put the finished counter in a plastic case.
 
+![RH Electronics Geiger counter kit, PCB ver. 3.10](board.webp)
+
 ## Main parts
 
 | Function | Part |
@@ -26,7 +28,7 @@ and a photo of a 3.10 board. Anything marked *assumed* hasn't been checked on th
 | **5V / GND** | supply, 4.0–5.5 V. Set the power switch to OFF if batteries are also connected |
 | Geiger Bot socket | audio output with a fixed 1 ms pulse, not used here |
 | TP3 | high-voltage pulses of about 200 V. **Never connect this to the ESP** |
-| PGD / VPP / VDD / VSS pads | programming port of a chip on the board (*assumed*), not a data output |
+| PGC / PGD / VPP / VDD / VSS pads | programming port of a chip on the board (*assumed*), not a data output |
 
 ## Jumpers and options on the board
 
