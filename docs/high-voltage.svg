@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 356" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <title>High-voltage measurement</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#333;stroke-width:1.5}
+      .brd{fill:#e8f1fb;stroke:#2b6cb0;stroke-width:2}
+      .esp{fill:#eaf7ee;stroke:#2f855a;stroke-width:2}
+      .hv{fill:#fff7e6;stroke:#c05621;stroke-width:1.5}
+      .ha{fill:#e6f6fb;stroke:#0b7a99;stroke-width:2}
+      .t{font-weight:600;font-size:14}
+      .s{fill:#555;font-size:12}
+      .l{stroke:#444;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .w{stroke:#444;stroke-width:1.6;fill:none}
+      .lp{stroke:#c05621;stroke-width:1.8;fill:none;marker-end:url(#a)}
+      .wp{stroke:#c05621;stroke-width:1.8;fill:none}
+      .lb{fill:#444;font-size:11.5}
+      .g{stroke:#2f855a;stroke-width:2;fill:none}
+      .r{stroke:#c53030;stroke-width:2;fill:none}
+      .d{stroke:#999;stroke-width:1;stroke-dasharray:4 4;fill:none}
+    </style>
+  </defs>
+  <rect width="880" height="356" fill="#ffffff"/>
+  <text class="t" x="20" y="30">Optional tube voltage measurement (option C)</text>
+  <rect class="hv" x="20" y="95" width="130" height="56" rx="8"/>
+  <text class="t" x="34" y="120">Tube clip +</text>
+  <text class="s" x="34" y="141">about 400 V</text>
+  <path class="wp" d="M150,123 H190"/>
+  <rect class="box" x="190" y="110" width="72" height="26"/>
+  <text class="lb" x="226.0" y="102" text-anchor="middle">5 G&#937;</text>
+  <path class="wp" d="M262,123 H300"/>
+  <rect class="box" x="300" y="110" width="72" height="26"/>
+  <text class="lb" x="336.0" y="102" text-anchor="middle">5 G&#937;</text>
+  <path class="w" d="M372,123 H558"/>
+  <circle cx="420" cy="123" r="3.5" fill="#444"/>
+  <circle cx="490" cy="123" r="3.5" fill="#444"/>
+  <text class="lb" x="396" y="108">about 1.9 V at 400 V</text>
+  <path class="w" d="M420,123 V160"/>
+  <rect class="box" x="407" y="160" width="26" height="58"/>
+  <text class="lb" x="360" y="193">47 M&#937;</text>
+  <path class="w" d="M420,218 V244"/>
+  <path class="w" d="M408,244 H432 M413,249 H427 M417,254 H423"/>
+  <path class="w" d="M490,123 V182 M474,182 H506 M474,190 H506 M490,190 V244"/>
+  <path class="w" d="M478,244 H502 M483,249 H497 M487,254 H493"/>
+  <text class="lb" x="497" y="214">10 nF</text>
+  <path d="M558,95 L558,185 L638,140 z" fill="#e8f1fb" stroke="#2b6cb0" stroke-width="2"/>
+  <text class="t" x="564" y="128">+</text>
+  <text class="t" x="564" y="166">-</text>
+  <text class="lb" x="596" y="92">MCP6001</text>
+  <text class="lb" x="596" y="107">3.3 V supply</text>
+  <path class="w" d="M638,140 H680 V215 H540 V161 H558"/>
+  <circle cx="680" cy="140" r="3.5" fill="#444"/>
+  <path class="l" d="M680,140 H728"/>
+  <rect class="esp" x="730" y="110" width="130" height="60" rx="8"/>
+  <text class="t" x="744" y="135">D1 mini</text>
+  <text class="s" x="744" y="156">A0</text>
+  <text class="s" x="20" y="290">The 10 G&#937; divider draws only about 40 nA, so it hardly loads the weak high-voltage generator.</text>
+  <text class="s" x="20" y="310">The op-amp is required: A0 alone would pull the divider down to almost nothing.</text>
+  <text class="t" x="20" y="336" fill="#c53030">Never connect the tube clips or TP3 directly to the ESP.</text>
+</svg>

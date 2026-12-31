@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 460" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <title>Counting one pulse</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#333;stroke-width:1.5}
+      .brd{fill:#e8f1fb;stroke:#2b6cb0;stroke-width:2}
+      .esp{fill:#eaf7ee;stroke:#2f855a;stroke-width:2}
+      .hv{fill:#fff7e6;stroke:#c05621;stroke-width:1.5}
+      .ha{fill:#e6f6fb;stroke:#0b7a99;stroke-width:2}
+      .t{font-weight:600;font-size:14}
+      .s{fill:#555;font-size:12}
+      .l{stroke:#444;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .w{stroke:#444;stroke-width:1.6;fill:none}
+      .lp{stroke:#c05621;stroke-width:1.8;fill:none;marker-end:url(#a)}
+      .wp{stroke:#c05621;stroke-width:1.8;fill:none}
+      .lb{fill:#444;font-size:11.5}
+      .g{stroke:#2f855a;stroke-width:2;fill:none}
+      .r{stroke:#c53030;stroke-width:2;fill:none}
+      .d{stroke:#999;stroke-width:1;stroke-dasharray:4 4;fill:none}
+    </style>
+  </defs>
+  <rect width="860" height="460" fill="#ffffff"/>
+  <text class="t" x="20" y="30">One pulse on INT</text>
+  <text class="lb" x="20" y="75">INT level</text>
+  <path class="w" d="M170,55 H330 V105 H450 V55 H620"/>
+  <text class="lb" x="130" y="60">high</text>
+  <text class="lb" x="130" y="109">low</text>
+  <path class="d" d="M330,40 V330"/>
+  <path class="d" d="M450,40 V330"/>
+  <text class="lb" x="362" y="96">~10 &#181;s</text>
+  <text class="lb" x="292" y="34">falling edge</text>
+  <text class="lb" x="436" y="34">rising edge</text>
+  <text class="t" x="20" y="155">ESPHome default: count rising edges, 13 &#181;s filter</text>
+  <rect x="330" y="170" width="156" height="34" fill="#fed7d7" stroke="#c53030"/>
+  <text class="lb" x="340" y="191">ignored for 13 &#181;s</text>
+  <text class="lb" x="180" y="191">falling: not counted</text>
+  <text class="lb" x="500" y="191">rising edge falls inside the filter:</text>
+  <text class="lb" x="500" y="209">the pulse can be lost</text>
+  <text class="t" x="20" y="265">This configuration: count both edges, 1 ms filter</text>
+  <rect x="330" y="280" width="490" height="34" fill="#c6f6d5" stroke="#2f855a"/>
+  <text class="lb" x="500" y="301">further edges ignored for 1 ms (not to scale)</text>
+  <text class="lb" x="192" y="301">first edge: count +1</text>
+  <text class="s" x="20" y="356">The first edge always counts, even if Wi-Fi delays the interrupt until after the pulse has ended.</text>
+  <text class="s" x="20" y="376">The second edge is always inside the filter, so every pulse counts exactly once.</text>
+  <text class="s" x="20" y="412">Dead time: a second particle within that 1 ms is missed. The formula corrects for it:</text>
+  <text class="t" x="20" y="438">real rate = measured rate / (1 - measured rate &#215; dead time)</text>
+</svg>

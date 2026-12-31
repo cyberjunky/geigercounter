@@ -1,0 +1,227 @@
+# =============================================================================
+# RH Electronics Geiger counter kit (PCB 3.10) with a Wemos D1 mini
+# =============================================================================
+#
+# Wiring:  board GND -> G     board INT -> D2 (GPIO4)     board 5V -> 5V
+#
+# Lines starting with "#~" belong to optional hardware (see docs/hardware.md):
+# remove the "#~" to enable them.
+#
+# =============================================================================
+
+substitutions:
+  # Dose rate per count: SBM-20 / STS-5 values in use range from about 0.0057 to 0.0066.
+  usv_per_cpm: "0.006315"
+  # Warning level in uSv/h
+  warn_level: "0.8"
+  # Minimum time between two counted pulses. Also used for the dead-time correction.
+  dead_time_us: "1000"
+
+esphome:
+  name: espgeiger
+  min_version: 2026.9.0
+
+esp8266:
+  board: d1_mini
+  restore_from_flash: true
+
+# Your own network settings (static IP etc.): every local/*.yaml is merged in.
+packages: !include_dir_named local
+
+logger:
+
+api:
+  encryption:
+    key: !secret api_encryption_key
+
+# OTA is authenticated and encrypted with the API key (no separate OTA password).
+ota:
+  - platform: esphome
+    encryption: {}
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  min_auth_mode: WPA2
+
+globals:
+  # Counts per 10 s for the last hour (ring buffer)
+  - id: slots
+    type: uint16_t[360]
+  - id: slot_pos
+    type: int
+    initial_value: "0"
+  - id: slots_filled
+    type: int
+    initial_value: "0"
+  # Survives reboots. Saved once an hour to limit flash wear.
+  - id: dose_usv
+    type: double
+    restore_value: true
+    update_interval: 60min
+    initial_value: "0.0"
+
+sensor:
+  # INT gives a ~10 us HIGH-LOW-HIGH pulse and needs a pull-up.
+  # Both edges are set to count, but the filter drops the second edge, so each pulse
+  # counts once, even when WiFi delays the interrupt past the end of the pulse.
+  - platform: pulse_counter
+    id: raw_cpm
+    internal: true
+    pin:
+      number: GPIO4
+      mode:
+        input: true
+        pullup: true
+    count_mode:
+      falling_edge: INCREMENT
+      rising_edge: INCREMENT
+    internal_filter: ${dead_time_us}us
+    update_interval: 10s
+    on_value:
+      then:
+        - lambda: |-
+            // --- store the counts of the last 10 s ---
+            long c = lroundf(x * 10.0f / 60.0f);
+            id(slots)[id(slot_pos)] = (uint16_t) std::min(c, 65535L);
+            id(slot_pos) = (id(slot_pos) + 1) % 360;
+            if (id(slots_filled) < 360) id(slots_filled) += 1;
+            const int filled = id(slots_filled);
+
+            // --- helpers ---
+            auto sum = [&](int n) {
+              uint32_t s = 0;
+              for (int i = 1; i <= n; i++) s += id(slots)[(id(slot_pos) - i + 360) % 360];
+              return s;
+            };
+            // counts in n slots -> CPM, corrected for pulses missed during dead time
+            auto to_cpm = [](float counts, int n) {
+              float cps = counts / (n * 10.0f);
+              float live = std::max(1.0f - cps * ${dead_time_us} * 1e-6f, 0.2f);
+              return cps / live * 60.0f;
+            };
+            const float k = ${usv_per_cpm};
+
+            // --- accumulated dose ---
+            id(dose_usv) += to_cpm(c, 1) * k / 360.0;
+            id(dose_total).publish_state(id(dose_usv));
+
+            if (filled < 6) return;  // wait for the first full minute
+
+            const int n10 = std::min(filled, 60);
+            const float c1 = sum(6), c10 = sum(n10);
+            id(cpm_1m).publish_state(to_cpm(c1, 6));
+
+            // --- main value: 10 min average, or 1 min when the level really changed ---
+            const float expected = c10 * 6.0f / n10;
+            const bool changed = fabsf(c1 - expected) > 4.0f * sqrtf(expected + 1.0f);
+            const float used = changed ? c1 : c10;
+            const float rate = to_cpm(used, changed ? 6 : n10) * k;
+            id(geiger_counter).publish_state(rate);
+            id(uncertainty).publish_state(used > 0 ? 100.0f / sqrtf(used) : 100.0f);
+
+            if (filled == 360) id(rate_1h).publish_state(to_cpm(sum(360), 360) * k);
+
+            // --- background gives ~100 counts in 5 min, so zero means a fault ---
+            if (filled >= 30) id(geiger_fault).publish_state(sum(30) == 0);
+
+  - platform: template
+    id: geiger_counter
+    name: "Radiation"
+    unit_of_measurement: "μSv/h"
+    icon: mdi:radioactive
+    state_class: measurement
+    accuracy_decimals: 3
+    update_interval: never
+
+  - platform: template
+    id: rate_1h
+    name: "Radiation 1h Average"
+    unit_of_measurement: "μSv/h"
+    icon: mdi:radioactive
+    state_class: measurement
+    accuracy_decimals: 3
+    update_interval: never
+
+  - platform: template
+    id: cpm_1m
+    name: "Counts per Minute"
+    unit_of_measurement: "CPM"
+    icon: mdi:pulse
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+
+  - platform: template
+    id: dose_total
+    name: "Accumulated Dose"
+    unit_of_measurement: "μSv"
+    icon: mdi:sigma
+    state_class: total_increasing
+    accuracy_decimals: 3
+    update_interval: never
+
+  # Statistical (1 sigma) uncertainty of "Radiation", without calibration error
+  - platform: template
+    id: uncertainty
+    name: "Radiation Uncertainty"
+    unit_of_measurement: "%"
+    icon: mdi:plus-minus-variant
+    entity_category: diagnostic
+    accuracy_decimals: 0
+    update_interval: never
+
+  # OPTION A: supply voltage. Needs a 220k resistor between 5V and A0.
+#~  - platform: adc
+#~    pin: A0
+#~    name: "Supply Voltage"
+#~    entity_category: diagnostic
+#~    accuracy_decimals: 2
+#~    update_interval: 60s
+#~    filters:
+#~      - multiply: 5.4  # (220k + 220k + 100k) / 100k, fine-tune with a multimeter
+
+  # OPTION C: tube high voltage. Needs a 10 G divider and an op-amp buffer on A0.
+  # Never connect the high voltage to A0 directly. Uses A0, so not together with option A.
+#~  - platform: adc
+#~    pin: A0
+#~    name: "Tube Voltage"
+#~    unit_of_measurement: "V"
+#~    entity_category: diagnostic
+#~    accuracy_decimals: 0
+#~    update_interval: 30s
+#~    filters:
+#~      - multiply: 684  # 3.2 (D1 mini A0) x (10000M + 47M) / 47M, then calibrate
+
+binary_sensor:
+  - platform: template
+    device_class: safety
+    name: "Radiation Warning"
+    # Not necessarily dangerous, but abnormally high
+    lambda: return id(geiger_counter).state > ${warn_level};
+    filters:
+      - delayed_off: 60s
+
+  - platform: template
+    id: geiger_fault
+    name: "Geiger Fault"
+    device_class: problem
+    entity_category: diagnostic
+
+button:
+  - platform: template
+    name: "Reset Accumulated Dose"
+    icon: mdi:restart
+    entity_category: config
+    on_press:
+      - lambda: |-
+          id(dose_usv) = 0.0;
+          id(dose_total).publish_state(0.0);
+
+  # OPTION B: click sound on/off. Needs a PhotoMOS or reed relay across JMP2.
+#~switch:
+#~  - platform: gpio
+#~    pin: GPIO14  # D5
+#~    name: "Click Sound"
+#~    icon: mdi:volume-high
+#~    restore_mode: RESTORE_DEFAULT_OFF

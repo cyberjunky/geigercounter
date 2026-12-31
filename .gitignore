@@ -1,0 +1,17 @@
+# Wi-Fi, API and OTA credentials: never commit these.
+secrets.yaml
+**/secrets.yaml
+
+# ESPHome build output and local state
+.esphome/
+**/.esphome/
+
+# Local ESPHome overrides (static IP etc.)
+**/esphome/local/*.yaml
+
+# Editors and assistants
+.vscode/
+.idea/
+CLAUDE.md
+CLAUDE.local.md
+.claude/

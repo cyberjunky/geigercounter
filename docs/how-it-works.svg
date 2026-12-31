@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13">
+  <title>How the Geiger counter works</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#444"/>
+    </marker>
+    <style>
+      .box{fill:#fff;stroke:#333;stroke-width:1.5}
+      .brd{fill:#e8f1fb;stroke:#2b6cb0;stroke-width:2}
+      .esp{fill:#eaf7ee;stroke:#2f855a;stroke-width:2}
+      .hv{fill:#fff7e6;stroke:#c05621;stroke-width:1.5}
+      .ha{fill:#e6f6fb;stroke:#0b7a99;stroke-width:2}
+      .t{font-weight:600;font-size:14}
+      .s{fill:#555;font-size:12}
+      .l{stroke:#444;stroke-width:1.6;fill:none;marker-end:url(#a)}
+      .w{stroke:#444;stroke-width:1.6;fill:none}
+      .lp{stroke:#c05621;stroke-width:1.8;fill:none;marker-end:url(#a)}
+      .wp{stroke:#c05621;stroke-width:1.8;fill:none}
+      .lb{fill:#444;font-size:11.5}
+      .g{stroke:#2f855a;stroke-width:2;fill:none}
+      .r{stroke:#c53030;stroke-width:2;fill:none}
+      .d{stroke:#999;stroke-width:1;stroke-dasharray:4 4;fill:none}
+    </style>
+  </defs>
+  <rect width="960" height="510" fill="#ffffff"/>
+  <text class="t" x="20" y="30">1. In the tube</text>
+  <rect x="60" y="80" width="360" height="90" rx="14" fill="#fdf6ec" stroke="#8a5a2b" stroke-width="2.5"/>
+  <line x1="40" y1="125" x2="440" y2="125" stroke="#c05621" stroke-width="3"/>
+  <text class="lb" x="66" y="160">metal wall = cathode (-)</text>
+  <text class="lb" x="300" y="118">wire = anode (+)</text>
+  <path d="M150,45 L262,200" stroke="#6b46c1" stroke-width="2" stroke-dasharray="7 4" fill="none" marker-end="url(#a)"/>
+  <text class="lb" x="162" y="58">gamma or beta particle</text>
+  <circle cx="198" cy="111" r="3.2" fill="#2b6cb0"/>
+  <circle cx="212" cy="140" r="3.2" fill="#2b6cb0"/>
+  <circle cx="222" cy="132" r="3.2" fill="#2b6cb0"/>
+  <circle cx="206" cy="147" r="3.2" fill="#2b6cb0"/>
+  <circle cx="228" cy="153" r="3.2" fill="#2b6cb0"/>
+  <circle cx="190" cy="136" r="3.2" fill="#2b6cb0"/>
+  <circle cx="236" cy="143" r="3.2" fill="#2b6cb0"/>
+  <text class="lb" x="248" y="158">gas is ionised: avalanche</text>
+  <text class="s" x="60" y="222">Each detected particle makes the gas conduct for a moment: one short current pulse.</text>
+  <text class="s" x="60" y="242">All pulses are the same size, so the tube counts particles but can't tell their energy.</text>
+  <text class="t" x="560" y="30">2. On the Geiger board</text>
+  <rect class="hv" x="560" y="50" width="180" height="76" rx="8"/>
+  <text class="t" x="574" y="75">HV generator</text>
+  <text class="s" x="574" y="96">5 V to about 400 V</text>
+  <text class="s" x="574" y="116">JMP1: 400 V / 500 V</text>
+  <path class="wp" d="M560,88 H500 V125"/>
+  <path class="lp" d="M500,125 H444"/>
+  <text class="lb" x="450" y="143">~400 V</text>
+  <rect class="brd" x="560" y="156" width="180" height="76" rx="8"/>
+  <text class="t" x="574" y="181">Pulse shaper</text>
+  <text class="s" x="574" y="202">LED flash, buzzer (JMP2)</text>
+  <text class="s" x="574" y="222">INT: 10 &#181;s low pulse</text>
+  <path class="l" d="M424,155 H510 V194 H558"/>
+  <text class="lb" x="452" y="188">pulse</text>
+  <text class="t" x="20" y="290">3. In the D1 mini (ESPHome)</text>
+  <path class="l" d="M650,232 V262 H198 V306"/>
+  <text class="lb" x="420" y="278">INT to D2 (GPIO4)</text>
+  <rect class="esp" x="20" y="310" width="190" height="96" rx="8"/>
+  <text class="t" x="34" y="335">Count</text>
+  <text class="s" x="34" y="356">interrupt on GPIO4</text>
+  <text class="s" x="34" y="376">1 ms filter: one count</text>
+  <text class="s" x="34" y="396">per pulse</text>
+  <rect class="esp" x="250" y="310" width="190" height="96" rx="8"/>
+  <text class="t" x="264" y="335">Store</text>
+  <text class="s" x="264" y="356">counts per 10 s,</text>
+  <text class="s" x="264" y="376">last 60 minutes</text>
+  <text class="s" x="264" y="396">(ring buffer)</text>
+  <rect class="esp" x="480" y="310" width="200" height="96" rx="8"/>
+  <text class="t" x="494" y="335">Correct and convert</text>
+  <text class="s" x="494" y="356">dead-time correction</text>
+  <text class="s" x="494" y="376">CPM &#215; 0.006315</text>
+  <text class="s" x="494" y="396">= &#181;Sv/h</text>
+  <rect class="ha" x="720" y="310" width="220" height="96" rx="8"/>
+  <text class="t" x="734" y="335">Home Assistant</text>
+  <text class="s" x="734" y="356">dose rate, 1 h average, CPM</text>
+  <text class="s" x="734" y="376">accumulated dose</text>
+  <text class="s" x="734" y="396">warning and fault alerts</text>
+  <path class="l" d="M210,358 H248"/>
+  <path class="l" d="M440,358 H478"/>
+  <path class="l" d="M680,358 H718"/>
+  <text class="t" x="20" y="446">Averaging</text>
+  <text class="s" x="20" y="468">Normally the last 10 minutes are averaged. If the last minute differs by more than 4 standard deviations, that minute is used instead,</text>
+  <text class="s" x="20" y="488">so the reading is steady at background level and still follows a real change within about a minute.</text>
+</svg>

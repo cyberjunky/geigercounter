@@ -1,0 +1,94 @@
+# Home Assistant card, built-in cards only.
+# Dashboard -> Edit -> Add card -> Manual -> paste everything below.
+type: vertical-stack
+cards:
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: binary_sensor.espgeiger_radiation_warning
+        state: "on"
+    card:
+      type: markdown
+      content: >-
+        <ha-alert alert-type="error" title="High radiation level">
+        Now {{ states('sensor.espgeiger_radiation') }} μSv/h, well above normal background.
+        </ha-alert>
+
+  - type: conditional
+    conditions:
+      - condition: state
+        entity: binary_sensor.esphome_espgeiger_geiger_fault
+        state: "on"
+    card:
+      type: markdown
+      content: >-
+        <ha-alert alert-type="warning" title="Geiger counter fault">
+        No pulses for 5 minutes. Check the power, the INT wire and the tube.
+        </ha-alert>
+
+  - type: gauge
+    entity: sensor.espgeiger_radiation
+    name: Radiation
+    min: 0
+    max: 1.5
+    needle: true
+    segments:
+      - from: 0
+        color: "#43a047"
+      - from: 0.3
+        color: "#ffa600"
+      - from: 0.8  # same as warn_level in the ESPHome config
+        color: "#db4437"
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: tile
+        entity: sensor.esphome_espgeiger_radiation_1h_average
+        name: 1 h average
+      - type: tile
+        entity: sensor.esphome_espgeiger_counts_per_minute
+        name: Counts per minute
+      - type: tile
+        entity: sensor.esphome_espgeiger_accumulated_dose
+        name: Total dose
+      - type: tile
+        entity: sensor.esphome_espgeiger_radiation_uncertainty
+        name: Uncertainty
+      - type: statistic
+        entity: sensor.esphome_espgeiger_accumulated_dose
+        name: Dose today
+        period:
+          calendar:
+            period: day
+        stat_type: change
+      - type: statistic
+        entity: sensor.esphome_espgeiger_accumulated_dose
+        name: Dose this month
+        period:
+          calendar:
+            period: month
+        stat_type: change
+
+  - type: history-graph
+    title: Last 24 hours
+    hours_to_show: 24
+    entities:
+      - entity: sensor.espgeiger_radiation
+        name: Radiation
+      - entity: sensor.esphome_espgeiger_radiation_1h_average
+        name: 1 h average
+
+  - type: statistics-graph
+    title: Last 30 days
+    days_to_show: 30
+    period: day
+    chart_type: line
+    stat_types:
+      - min
+      - mean
+      - max
+    entities:
+      - entity: sensor.espgeiger_radiation
+        name: Radiation
